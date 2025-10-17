@@ -1,0 +1,7 @@
+future
+numpy
+pathos
+scipy
+six
+matplotlib
+p_tqdm
