@@ -74,7 +74,7 @@ def moduli_linscale(q_mod_min, q_mod_max=None, q_mod_delta=None,
 
 
 def moduli_logscale(min_exp, max_exp, n_per_base=10, base=10):
-    r"""
+    """
     An array of q vector moduli (q_mods) on a logarithmic scale.
 
     Parameters
@@ -93,8 +93,12 @@ def moduli_logscale(min_exp, max_exp, n_per_base=10, base=10):
     numpy.ndarray
         Array of q-vector moduli
     """
-    n_mods = (max_exp - min_exp) * n_per_base
-    return np.logspace(min_exp, max_exp, num=n_mods, endpoint=True, base=base)
+    # Calculate the number of points needed
+    # We want n_per_base points between each decade, plus 1 to include endpoint
+    num_points = int((max_exp - min_exp) * n_per_base) + 1
+    
+    # Generate logarithmically spaced points
+    return np.logspace(min_exp, max_exp, num=num_points, base=base, endpoint=True)
 
 
 def sphere_average(q_mod_array, nvec=200):
