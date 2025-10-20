@@ -22,9 +22,6 @@ def unit_sphere_surf(nvec=200):
     numpy.ndarray
         Array of vectors, shape = (nvec, 3)
     """
-    if nvec < 2 or nvec % 2 != 0:
-        raise ValueError('number of vectors must be an even'
-                         ' number equal to or bigger than 2')
     v = np.random.normal(size=(int(nvec/2), 3))
     v /= np.linalg.norm(v, axis=1)[:, None]
     return np.append(v, -v, axis=0)
