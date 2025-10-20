@@ -291,14 +291,8 @@ def reciprocal_average(q_mod_bins, lattice, max_nvec=200):
     """
     if max_nvec % 2 != 0:
         raise ValueError('max_nvec needs to be an even number')
-
-    # Find momentum transfer vector and moduli of a reciprocal grid
-    # in fractional coordinates
-    r = reciprocal_descriptors(lattice)
     q_mod_max = np.max(q_mod_bins)
-    abc_r = (r['a_r'], r['b_r'], r['c_r'])  # lattice sizes
     hm, km, lm = reciprocal_max_indexes(q_mod_max, abc_r)
-    moduli = reciprocal_qmoduli(hm, km, lm, r['m_b']).flatten()
     qvecs = reciprocal_qvectors(hm, km, lm, r['m_b'])
     qvecs = qvecs.reshape(3, len(moduli)).transpose()
 
@@ -307,7 +301,6 @@ def reciprocal_average(q_mod_bins, lattice, max_nvec=200):
         low_q = q_mod_bins[i]
         high_q = q_mod_bins[i+1]
         indexes = np.where((moduli >= low_q) & (moduli < high_q))
-        selected = qvecs[indexes]
         if len(selected) > max_nvec:
             np.random.shuffle(selected)
             selected = selected[0: int(max_nvec/2)]  # shape (max_nvec/2, 3)
