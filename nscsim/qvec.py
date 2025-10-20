@@ -63,13 +63,6 @@ def moduli_linscale(q_mod_min, q_mod_max=None, q_mod_delta=None,
         elif n_q_mod is not None:
             q_mods = np.linspace(q_mod_min, q_mod_max, num=n_q_mod,
                                  endpoint=True)
-    elif q_mod_delta is not None and n_q_mod is not None:
-        # q_mods from triad (q_mod_min, q_mod_delta, n_q_mod)
-        q_mods = q_mod_min + q_mod_delta * np.arange(n_q_mod)
-
-    if q_mods is None:
-        raise ValueError('Insufficient arguments passed.'
-                         ' No q-vector moduli generated')
     return q_mods
 
 
