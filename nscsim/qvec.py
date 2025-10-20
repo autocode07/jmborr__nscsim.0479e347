@@ -240,7 +240,7 @@ def reciprocal_qvectors(hm, km, lm, m_b=None):
 
 
 def reciprocal_qmoduli(hm, km, lm, m_b=None):
-    r"""
+    """
     Momentum transfer moduli for a grid of Miller indexes.
 
     The extent of the grid is [-h, h] x [-k, k] x [-l, l].
@@ -264,7 +264,14 @@ def reciprocal_qmoduli(hm, km, lm, m_b=None):
     numpy.ndarray
         shape = (1+2*hm, 1+2*lm, 1+2*lm)
     """
-    return norm(reciprocal_qvectors(hm, km, lm, m_b=m_b), axis=0)
+    if m_b is None:
+        m_b = np.eye(3)
+    
+    # Get the Q-vectors for the grid
+    qvecs = reciprocal_qvectors(hm, km, lm, m_b)
+    
+    # Compute the moduli (norms) along the first axis
+    return np.linalg.norm(qvecs, axis=0)
 
 
 def reciprocal_average(q_mod_bins, lattice, max_nvec=200):
