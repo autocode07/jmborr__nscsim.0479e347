@@ -268,6 +268,28 @@ def reciprocal_qmoduli(hm, km, lm, m_b=None):
 
 
 def reciprocal_average(q_mod_bins, lattice, max_nvec=200):
+    if max_nvec % 2 != 0:
+        raise ValueError('max_nvec needs to be an even number')
+    q_mod_max = np.max(q_mod_bins)
+    return q_arrays
+    for i in range(len(q_mod_bins) - 1):
+        low_q = q_mod_bins[i]
+        high_q = q_mod_bins[i+1]
+        indexes = np.where((moduli >= low_q) & (moduli < high_q))
+        selected = qvecs[indexes]
+        if len(selected) > max_nvec:
+            np.random.shuffle(selected)
+            selected = selected[0: int(max_nvec/2)]  # shape (max_nvec/2, 3)
+            # For every selected Q-vector, collect its reflection
+            q_arrays.append(np.concatenate((selected, -selected), axis=0))
+        else:
+            q_arrays.append(selected)
+
+    q_arrays = list()
+    hm, km, lm = reciprocal_max_indexes(q_mod_max, abc_r)
+    moduli = reciprocal_qmoduli(hm, km, lm, r['m_b']).flatten()
+    qvecs = qvecs.reshape(3, len(moduli)).transpose()
+    qvecs = reciprocal_qvectors(hm, km, lm, r['m_b'])
     r"""
     List of arrays of q-vectors, each array containing q-vectors of moduli
     within two consecutive bins of `q_mod_bins`
@@ -289,30 +311,8 @@ def reciprocal_average(q_mod_bins, lattice, max_nvec=200):
         qvecs[i] is array of shape (max_nvec, 3) containing Q-vectors with
         module in between q_mod_bins[i] and q_mod_bins[i+1]
     """
-    if max_nvec % 2 != 0:
-        raise ValueError('max_nvec needs to be an even number')
+    abc_r = (r['a_r'], r['b_r'], r['c_r'])  # lattice sizes
 
     # Find momentum transfer vector and moduli of a reciprocal grid
     # in fractional coordinates
     r = reciprocal_descriptors(lattice)
-    q_mod_max = np.max(q_mod_bins)
-    abc_r = (r['a_r'], r['b_r'], r['c_r'])  # lattice sizes
-    hm, km, lm = reciprocal_max_indexes(q_mod_max, abc_r)
-    moduli = reciprocal_qmoduli(hm, km, lm, r['m_b']).flatten()
-    qvecs = reciprocal_qvectors(hm, km, lm, r['m_b'])
-    qvecs = qvecs.reshape(3, len(moduli)).transpose()
-
-    q_arrays = list()
-    for i in range(len(q_mod_bins) - 1):
-        low_q = q_mod_bins[i]
-        high_q = q_mod_bins[i+1]
-        indexes = np.where((moduli >= low_q) & (moduli < high_q))
-        selected = qvecs[indexes]
-        if len(selected) > max_nvec:
-            np.random.shuffle(selected)
-            selected = selected[0: int(max_nvec/2)]  # shape (max_nvec/2, 3)
-            # For every selected Q-vector, collect its reflection
-            q_arrays.append(np.concatenate((selected, -selected), axis=0))
-        else:
-            q_arrays.append(selected)
-    return q_arrays
